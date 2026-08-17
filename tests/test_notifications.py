@@ -6,6 +6,7 @@ import time
 import pytest
 from comtypes import COINIT_MULTITHREADED, CoInitializeEx
 
+import pyvda.build as build
 from pyvda import VirtualDesktop, VirtualDesktopNotificationService, get_virtual_desktops
 
 
@@ -101,6 +102,33 @@ def test_desktop_created_destroyed_callback():
         assert destroyed_event.is_set(), "desktop_destroyed callback was not fired"
         time.sleep(1)  # Wait for animation
     finally:
+        svc.unregister(cookie)
+
+
+def test_desktop_renamed_callback():
+    """Renaming a desktop should trigger the desktop_renamed callback.
+
+    On 19041 the shell reports this through IVirtualDesktopNotification2, so
+    this also covers the sink implementing that interface."""
+    if not build.OVER_19041:
+        pytest.skip("Renaming is not supported on < 19041 versions")
+
+    event = threading.Event()
+    desktop = VirtualDesktop.current()
+    original_name = desktop.name
+
+    class Handler:
+        def desktop_renamed(self, *args):
+            event.set()
+
+    svc = VirtualDesktopNotificationService()
+    cookie = svc.register(Handler())
+    try:
+        desktop.rename("pyvda rename test")
+        _pump_messages(event, timeout=5)
+        assert event.is_set(), "desktop_renamed callback was not fired"
+    finally:
+        desktop.rename(original_name)
         svc.unregister(cookie)
 
 

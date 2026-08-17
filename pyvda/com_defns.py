@@ -457,7 +457,7 @@ class IVirtualDesktopNotificationService(IUnknown):
 # All parameters use LPVOID because callers should use pyvda's public API
 # (VirtualDesktop, AppView) to query state, not unwrap raw COM pointers.
 
-def _make_notification_iface(guid, methods_spec):
+def _make_notification_iface(guid, methods_spec, iface_name="IVirtualDesktopNotification"):
     """Create an IVirtualDesktopNotification comtypes interface class.
 
     Parameters
@@ -467,6 +467,8 @@ def _make_notification_iface(guid, methods_spec):
     methods_spec : list[tuple[str, int]]
         Each entry is (method_name, param_count).  Parameters are declared
         as ``c_void_p`` since we don't inspect them.
+    iface_name : str
+        Name for the generated class.
     """
     from ctypes import c_void_p
     methods = []
@@ -478,7 +480,7 @@ def _make_notification_iface(guid, methods_spec):
         "_iid_": guid,
         "_methods_": methods,
     }
-    return type("IVirtualDesktopNotification", (IUnknown,), ns)
+    return type(iface_name, (IUnknown,), ns)
 
 
 _NOTIFICATION_METHODS_WIN10 = [
@@ -535,4 +537,15 @@ else:
 
 IVirtualDesktopNotification = _make_notification_iface(
     GUID_IVirtualDesktopNotification, _NOTIFICATION_METHODS
+)
+
+
+# 19041 reports renames through this derived interface, which the shell obtains
+# by calling QueryInterface on the sink, rather than through the one above.
+# Its layout does not vary by build, so unlike the above it is not conditional.
+GUID_IVirtualDesktopNotification2 = GUID("{1BA7CF30-3591-43FA-ABFA-4AAF7ABEEDB7}")
+IVirtualDesktopNotification2 = _make_notification_iface(
+    GUID_IVirtualDesktopNotification2,
+    _NOTIFICATION_METHODS_WIN10 + [("VirtualDesktopRenamed", 2)],
+    iface_name="IVirtualDesktopNotification2",
 )

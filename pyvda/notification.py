@@ -35,6 +35,7 @@ from pyvda.com_base import IServiceProvider
 from pyvda.com_defns import (
     CLSID_ImmersiveShell,
     IVirtualDesktopNotification,
+    IVirtualDesktopNotification2,
     IVirtualDesktopNotificationService,
 )
 from pyvda.const import CLSID_IVirtualNotificationService
@@ -45,12 +46,15 @@ logger = logging.getLogger(__name__)
 class DesktopNotificationSink(comtypes.COMObject):
     """comtypes COMObject implementing IVirtualDesktopNotification.
 
+    IVirtualDesktopNotification2 is implemented as well because on 19041 the
+    shell reports renames through it rather than through the interface above.
+
     Delegates each callback to a user-supplied handler object.
     Only methods that exist on the handler are called — missing ones
     are silently ignored (return S_OK).
     """
 
-    _com_interfaces_ = [IVirtualDesktopNotification]
+    _com_interfaces_ = [IVirtualDesktopNotification, IVirtualDesktopNotification2]
 
     def __init__(self, handler=None):
         super().__init__()
