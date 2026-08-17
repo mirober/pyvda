@@ -13,3 +13,4 @@
 
    app_view
    virtual_desktop
+   notification
