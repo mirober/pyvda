@@ -1,0 +1,19 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "pyvda",
+  "description": "Python API for inspecting Windows virtual desktops and moving or pinning application windows.",
+  "branch": "master",
+  "folders": ["docs"],
+  "excludeFolders": [],
+  "excludeFiles": [],
+  "rules": [
+    "Treat VirtualDesktop numbers as one-based.",
+    "Use AppView with a window handle when controlling a specific existing window.",
+    "Call VirtualDesktop.go() only when an actual desktop switch is intended."
+  ],
+  "previousVersions": [
+    {
+      "tag": "v0.6.0"
+    }
+  ]
+}
